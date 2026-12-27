@@ -1,0 +1,34 @@
+{
+  "identifier" : "F1E57042",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    { "displayPrice" : "0.99", "familyShareable" : false, "internalID" : "4400000001",
+      "localizations" : [ { "description" : "For ten single issues", "displayName" : "Ten Coins", "locale" : "en_US" } ],
+      "productID" : "coins", "referenceName" : "Coins", "type" : "Consumable" },
+    { "displayPrice" : "9.99", "familyShareable" : false, "internalID" : "4400000002",
+      "localizations" : [ { "description" : "Every issue there has ever been", "displayName" : "The Archive", "locale" : "en_US" } ],
+      "productID" : "everything", "referenceName" : "Everything", "type" : "NonConsumable" }
+  ],
+  "settings" : { "_storeKitErrors" : [] },
+  "subscriptionGroups" : [
+    { "id" : "21439203", "localizations" : [], "name" : "Magazine",
+      "subscriptions" : [
+        { "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "4.99", "familyShareable" : false, "groupNumber" : 1, "internalID" : "4400000003",
+          "introductoryOffer" : null,
+          "localizations" : [ { "description" : "A new issue each month", "displayName" : "Monthly", "locale" : "en_US" } ],
+          "productID" : "monthly", "recurringSubscriptionPeriod" : "P1M", "referenceName" : "Monthly", "subscriptionGroupID" : "21439203", "type" : "RecurringSubscription" },
+        { "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "49.99", "familyShareable" : false, "groupNumber" : 1, "internalID" : "4400000004",
+          "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Two months for free", "displayName" : "Yearly", "locale" : "en_US" } ],
+          "productID" : "yearly", "recurringSubscriptionPeriod" : "P1Y", "referenceName" : "Yearly", "subscriptionGroupID" : "21439203", "type" : "RecurringSubscription" }
+      ] },
+    { "id" : "21439204", "localizations" : [], "name" : "Other",
+      "subscriptions" : [
+        { "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "1.99", "familyShareable" : false, "groupNumber" : 1, "internalID" : "4400000005",
+          "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Another group", "displayName" : "Puzzles", "locale" : "en_US" } ],
+          "productID" : "puzzles", "recurringSubscriptionPeriod" : "P1M", "referenceName" : "Puzzles", "subscriptionGroupID" : "21439204", "type" : "RecurringSubscription" }
+      ] }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}

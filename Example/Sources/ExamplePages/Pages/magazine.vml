@@ -1,0 +1,7 @@
+<SubscriptionStoreView groupID="21439203" style="storeButton(.visible, for: .restorePurchases); onInAppPurchaseCompletion(perform: subscribed)">
+    <VStack spacing="12" style="foregroundStyle(.white).multilineTextAlignment(.center).padding(32).containerBackground(.indigo.gradient, for: .subscriptionStore)">
+        <Image systemName="book.pages.fill" style="font(.system(size: 64))" />
+        <Text style="font(.largeTitle).bold()">Hedgerow Dispatch</Text>
+        <Text style="font(.title3)">Read every issue, on all your devices</Text>
+    </VStack>
+</SubscriptionStoreView>

@@ -1,0 +1,10 @@
+<NavigationStack>
+    <List style="navigationTitle('Shop'); productViewStyle(.compact); onInAppPurchaseCompletion(perform: bought)">
+        <ProductView id="everything">
+            <Image systemName="books.vertical.fill" style="font(.title).foregroundStyle(.indigo)" />
+        </ProductView>
+        <ProductView id="coins">
+            <Image systemName="star.circle.fill" style="font(.title).foregroundStyle(.orange)" />
+        </ProductView>
+    </List>
+</NavigationStack>

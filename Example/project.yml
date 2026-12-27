@@ -1,0 +1,122 @@
+name: Example
+options:
+  bundleIdPrefix: dev.fyre
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+    tvOS: "26.0"
+    watchOS: "26.0"
+    visionOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    GENERATE_INFOPLIST_FILE: true
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": false
+    "CODE_SIGNING_ALLOWED[sdk=appletvsimulator*]": false
+    "CODE_SIGNING_ALLOWED[sdk=xrsimulator*]": false
+    "CODE_SIGNING_ALLOWED[sdk=watchsimulator*]": false
+    "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
+
+packages:
+  ExamplePages:
+    path: .
+
+targets:
+  Example:
+    type: application
+    supportedDestinations: [iOS, macOS, tvOS, visionOS]
+    sources:
+      - path: App
+    dependencies:
+      - package: ExamplePages
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fyre.storekit.example
+        INFOPLIST_KEY_CFBundleDisplayName: "Hedgerow Dispatch"
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1,2,3,7"
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
+
+  ExampleWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: App
+    dependencies:
+      - package: ExamplePages
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fyre.storekit.example.watch
+        INFOPLIST_KEY_CFBundleDisplayName: "Hedgerow Dispatch"
+        INFOPLIST_KEY_WKApplication: true
+        INFOPLIST_KEY_WKWatchOnly: true
+        TARGETED_DEVICE_FAMILY: "4"
+
+  # Only for the tests in the simulators.
+  TestHost:
+    type: application
+    supportedDestinations: [iOS, tvOS, visionOS]
+    sources:
+      - path: TestHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fyre.storekit.testhost
+        # An iPad shows it in the pictures.
+        INFOPLIST_KEY_CFBundleDisplayName: "Hedgerow Dispatch"
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        TARGETED_DEVICE_FAMILY: "1,2,3,7"
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
+
+  FyreStoreKitTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, tvOS, visionOS]
+    sources:
+      - path: ../Tests/FyreStoreKitTests
+        excludes: [Store.storekit]
+      # What the test store sells.
+      - path: ../Tests/FyreStoreKitTests/Store.storekit
+        buildPhase: resources
+    dependencies:
+      - target: TestHost
+      - package: ExamplePages
+        product: TestLibraries
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fyre.storekit.tests
+        TARGETED_DEVICE_FAMILY: "1,2,3,7"
+
+schemes:
+  Example:
+    build:
+      targets:
+        Example: all
+    run:
+      config: Debug
+      storeKitConfiguration: ../Tests/FyreStoreKitTests/Store.storekit
+  ExampleWatch:
+    build:
+      targets:
+        ExampleWatch: all
+    run:
+      config: Debug
+      storeKitConfiguration: ../Tests/FyreStoreKitTests/Store.storekit
+  FyreStoreKitTests:
+    build:
+      targets:
+        TestHost: [test]
+        FyreStoreKitTests: [test]
+    test:
+      config: Debug
+      targets:
+        - FyreStoreKitTests
