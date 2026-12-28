@@ -1,0 +1,34 @@
+# Runs everything once a day on a Mac, with the newest commit of fyre-swiftui. A change there can break this add-on, and nobody else would notice.
+# `gh workflow run tests.yml` starts it now, with `--ref BRANCH` for another branch.
+#
+# GitHub has few Macs. So this is one job, without the simulators: ./scripts/test-simulators.sh runs those by hand.
+name: Tests
+
+on:
+  schedule:
+    # Before the run of fyre-swiftui at 7:17, and each add-on at a time of its own.
+    - cron: "53 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: macs
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Each check runs even if the one before it failed.
+      - run: ./scripts/lint.sh
+      - run: ./scripts/xcode-project.sh --check
+        if: ${{ !cancelled() }}
+      - run: swift test
+        if: ${{ !cancelled() }}
+        timeout-minutes: 45
