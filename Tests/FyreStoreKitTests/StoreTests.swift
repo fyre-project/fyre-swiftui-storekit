@@ -151,10 +151,18 @@ struct StoreTests {
         ("file:///etc/hosts", false), ("tel:1", false), ("https://me:secret@example.com/", false), ("", false),
     ])
     func policyAddress(address: String, isAllowed: Bool) async throws {
-        for url in ["'\(address)'", "URL(string: '\(address)')"] {
-            let messages = try await StorePage.messages(of: Self.page("subscriptionStorePolicyDestination(url: \(url), for: .termsOfService)"))
+        for (url, terms) in [("URL(string: '\(address)')", "#none"), ("attr(terms)", address)] {
+            let style = "subscriptionStorePolicyDestination(url: \(url), for: .termsOfService)"
+            let messages = try await StorePage.messages(of: "<Text terms=\"\(terms)\" style=\"\(style)\">A</Text>")
             #expect(messages.count == (isAllowed ? 0 : 1), "\(messages)")
         }
+    }
+
+    @Test("A text alone is no address, and the author reads what is", arguments: ["'/terms'", "'https://example.com/terms'", ":terms", "3"])
+    func textAlone(url: String) async throws {
+        let messages = try await StorePage.messages(of: Self.page("subscriptionStorePolicyDestination(url: \(url), for: .termsOfService)"))
+        #expect(messages.count == 1, "\(messages)")
+        #expect(messages.first?.contains(#"URL(string: "/terms")"#) == true && messages.first?.contains("attr(terms)") == true, "\(messages)")
     }
     #endif
 }

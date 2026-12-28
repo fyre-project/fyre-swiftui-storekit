@@ -17,7 +17,7 @@ extension FyreElementRegistry {
         registerViewModifier("subscriptionStoreControlStyle", isInherited: true) { try ControlStyle($0) }
         registerViewModifier("subscriptionStoreControlIcon", isInherited: true) { ControlIcon(icon: try $0.value("icon")) }
         registerViewModifier("subscriptionStoreSignInAction", isInherited: true) { SignInAction(event: try $0.value(at: 0)) }
-        registerViewModifier("subscriptionStorePolicyDestination", isInherited: true) { try PolicyDestination($0) }
+        registerViewModifier("subscriptionStorePolicyDestination", isInherited: true, attributeLabels: ["url"]) { try PolicyDestination($0) }
         registerViewModifier("subscriptionStorePolicyForegroundStyle", isInherited: true) {
             PolicyForegroundStyle(primary: try $0.value(at: 0), secondary: try $0.valueIfPresent(at: 1))
         }
@@ -384,20 +384,42 @@ private enum PagePolicy: String {
     var kind: SubscriptionStorePolicyKind { self == .termsOfService ? .termsOfService : .privacyPolicy }
 }
 
-extension FyreArguments {
-    /// An address as a style has it: `"/terms"`, or `URL(string: "/terms")` as in Swift.
-    fileprivate func addressIfPresent(_ label: String) throws -> String? {
-        if let url = callIfPresent(label, named: "URL") { return try url.value("string") }
-        return try valueIfPresent(label)
+/// An address as a style has it: `URL(string: "/terms")`, as in Swift, or `attr(terms)`, with the address in an attribute of the element.
+private enum PolicyAddress {
+    case text(String)
+    case attribute(FyreAttribute)
+
+    /// `nil` if there is no argument with this label.
+    @MainActor
+    init?(_ label: String, in arguments: FyreArguments) throws {
+        if let url = arguments.callIfPresent(label, named: "URL") {
+            self = .text(try url.value("string"))
+            return
+        }
+        do {
+            guard let attribute = try arguments.valueIfPresent(label, as: FyreAttribute.self) else { return nil }
+            self = .attribute(attribute)
+        } catch {
+            throw StoreError(errorDescription: "'\(label)' has to be an address, such as URL(string: \"/terms\") or attr(terms).")
+        }
+    }
+
+    /// The whole address. Without one that a page may use, this is `nil`, and the author of the page reads why.
+    @MainActor
+    func url(in page: FyreRenderContext) -> URL? {
+        switch self {
+        case .text(let text): page.url(text, as: .navigation)
+        case .attribute(let attribute): page.url(attribute.text(in: page) ?? "", as: .navigation)
+        }
     }
 }
 
-/// `subscriptionStorePolicyDestination(for: .privacyPolicy, destination: :privacy)`, or `(url: "/privacy", for: .privacyPolicy)`
+/// `subscriptionStorePolicyDestination(for: .privacyPolicy, destination: :privacy)`, or `(url: URL(string: "/privacy"), for: .privacyPolicy)`
 ///
 /// On an iPhone, StoreKit opens Safari inside of the app for a `url`, and Safari ends the app over an address that no browser shows.
 private struct PolicyDestination: ViewModifier {
     let policy: SubscriptionStorePolicyKind
-    let url: String?
+    let url: PolicyAddress?
     let destination: FyreTemplate?
     @Environment(\.fyreContext) private var page
 
@@ -406,7 +428,7 @@ private struct PolicyDestination: ViewModifier {
         #if os(tvOS)
         url = nil
         #else
-        url = try arguments.addressIfPresent("url")
+        url = try PolicyAddress("url", in: arguments)
         #endif
         destination = url == nil ? try arguments.value("destination") : nil
     }
@@ -416,7 +438,7 @@ private struct PolicyDestination: ViewModifier {
         content.subscriptionStorePolicyDestination(for: policy) { destination?.of(page) }
         #else
         if let url {
-            if let address = page.url(url, as: .navigation) {
+            if let address = url.url(in: page) {
                 content.subscriptionStorePolicyDestination(url: address, for: policy)
             } else {
                 content

@@ -140,14 +140,14 @@ They have the names and the arguments of StoreKit. What a system does not have t
 - **A product:** `productViewStyle`, `productDescription` and `productIconBorder`.
 - **Buttons:** `storeButton(.visible, for: .restorePurchases, .redeemCode)`, and `subscriptionStoreSignInAction(signIn)`, which sends the event `signIn`.
 - **The choices of a subscription:** `subscriptionStoreControlStyle(.pagedPicker, placement: .bottomBar)`, `subscriptionStoreControlIcon(icon: :star)`, `subscriptionStoreButtonLabel(.multiline.price)`, `subscriptionStorePickerItemBackground` and `subscriptionStoreControlBackground`.
-- **Terms and privacy:** `subscriptionStorePolicyDestination`, with the `url` of a website or a `destination` in a template, and `subscriptionStorePolicyForegroundStyle`. On an iPhone, a website opens inside of the app.
+- **Terms and privacy:** `subscriptionStorePolicyDestination`, with the `url` of a website, such as `URL(string: '/terms')` or `attr(terms)`, or a `destination` in a template, and `subscriptionStorePolicyForegroundStyle`. On an iPhone, a website opens inside of the app.
 - **Offers:** `subscriptionOfferViewStyle`, `subscriptionOfferViewButtonVisibility` and `subscriptionOfferViewDetailAction`.
 
 `containerBackground` also knows the places in a `<SubscriptionStoreView>`: `.subscriptionStore`, `.subscriptionStoreHeader` and `.subscriptionStoreFullHeight`. StoreKit has them on iPhone, iPad, Mac and Apple TV. So the first page has no background on an Apple Vision Pro or an Apple Watch, and the console says that there.
 
 ```vml
 <SubscriptionStoreView productIDs="yearly,monthly"
-    style="subscriptionStoreControlStyle(.prominentPicker); subscriptionStorePolicyDestination(url: '/terms', for: .termsOfService);
+    style="subscriptionStoreControlStyle(.prominentPicker); subscriptionStorePolicyDestination(url: URL(string: '/terms'), for: .termsOfService);
            subscriptionStorePolicyDestination(for: .privacyPolicy, destination: :privacy)">
     <Text style="font(.title).containerBackground(.blue.gradient, for: .subscriptionStoreHeader)">Read everything</Text>
     <Text template="privacy">We keep nothing about you.</Text>
